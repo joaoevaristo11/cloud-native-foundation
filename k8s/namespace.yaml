@@ -1,0 +1,57 @@
+# ========================================
+# NAMESPACE - Organização dos Recursos
+# ========================================
+# Um namespace é como uma "pasta" dentro do Kubernetes
+# Serve para separar ambientes (dev, staging, prod) ou projetos
+#
+# Vantagens:
+# - Organização: Todos os recursos da API ficam juntos
+# - Isolamento: Evita conflitos com outros projetos no mesmo cluster
+# - Segurança: Podemos aplicar políticas específicas a este namespace
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cloud-native
+  labels:
+    name: cloud-native
+    environment: dev
+    project: cloud-native-foundation
+
+---
+
+# OPCIONAL: ResourceQuota - Limita recursos do namespace
+# Descomentar se quiseres evitar que o namespace consuma recursos em excesso
+# 
+# apiVersion: v1
+# kind: ResourceQuota
+# metadata:
+#   name: cloud-native-quota
+#   namespace: cloud-native
+# spec:
+#   hard:
+#     requests.cpu: "4"        # Máximo de 4 CPUs pedidos
+#     requests.memory: 8Gi      # Máximo de 8GB RAM pedidos
+#     limits.cpu: "10"          # Máximo de 10 CPUs no limite
+#     limits.memory: 16Gi       # Máximo de 16GB RAM no limite
+#     pods: "20"                # Máximo de 20 pods neste namespace
+
+---
+
+# OPCIONAL: LimitRange - Define limites default para pods sem especificação
+# Útil para garantir que nenhum pod pode pedir recursos infinitos
+#
+# apiVersion: v1
+# kind: LimitRange
+# metadata:
+#   name: cloud-native-limits
+#   namespace: cloud-native
+# spec:
+#   limits:
+#   - default:              # Limites default se não especificado
+#       cpu: 500m
+#       memory: 512Mi
+#     defaultRequest:       # Requests default se não especificado
+#       cpu: 100m
+#       memory: 128Mi
+#     type: Container

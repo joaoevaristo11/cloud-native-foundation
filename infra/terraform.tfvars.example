@@ -1,0 +1,24 @@
+# Copy this file to terraform.tfvars and customize with your values
+# terraform.tfvars is in .gitignore for security
+
+aws_region  = "eu-north-1"
+aws_profile = "default"
+
+vpc_cidr      = "10.0.0.0/16"
+subnet_1_cidr = "10.0.1.0/24"
+subnet_2_cidr = "10.0.2.0/24"
+
+availability_zone_1 = "eu-north-1a"
+availability_zone_2 = "eu-north-1b"
+
+project_name = "cloud-native"
+environment  = "dev"
+
+eks_cluster_role_name = "cloud-native-eks-cluster-role"
+eks_node_role_name    = "cloud-native-node-role"
+
+# Configuração dos Worker Nodes
+eks_node_instance_types = ["t3.small"]  # Tipo de máquina EC2
+eks_node_desired_size   = 2             # Número desejado de nodes
+eks_node_max_size       = 3             # Máximo de nodes (para auto-scaling)
+eks_node_min_size       = 1             # Mínimo de nodes

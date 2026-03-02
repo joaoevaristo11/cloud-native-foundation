@@ -1,2 +1,34 @@
+# Python
 venv/
+env/
+.venv/
 __pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Tests & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Docs
+README.md
+*.md
+
+# Logs
+*.log

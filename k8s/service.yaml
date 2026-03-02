@@ -1,0 +1,38 @@
+# ========================================
+# SERVICE (LoadBalancer) - A Porta para a Internet
+# ========================================
+# Este ficheiro diz ao Kubernetes:
+# "Cria um endereço público (URL) que distribui o tráfego entre os 2 pods da API"
+#
+# O LoadBalancer da AWS (ELB) vai ser criado automaticamente
+# e vai aparecer um DNS público tipo: a1b2c3-123456.eu-north-1.elb.amazonaws.com
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloud-native-api-service
+  labels:
+    app: cloud-native-api
+
+spec:
+  # LoadBalancer: Cria um Load Balancer PÚBLICO na AWS
+  # Alternativas: ClusterIP (só interno), NodePort (porta fixa em cada node)
+  type: LoadBalancer
+  
+  # Para que pods é que este serviço vai enviar tráfego?
+  # Resposta: Para todos os pods com a label "app: cloud-native-api"
+  selector:
+    app: cloud-native-api
+  
+  ports:
+  - name: http
+    protocol: TCP
+    port: 80           # Porta EXTERNA (o que o mundo vê)
+    targetPort: 8000   # Porta INTERNA (onde a API FastAPI escuta)
+  
+  # Opcional: Se quiseres fixar um IP público específico
+  # loadBalancerIP: "A.B.C.D"
+  
+  # Opcional: Restrições de IP (por segurança)
+  # loadBalancerSourceRanges:
+  # - "203.0.113.0/24"  # Só permitir tráfego deste intervalo de IPs

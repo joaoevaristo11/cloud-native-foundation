@@ -1,0 +1,68 @@
+# ========================================
+# DEPLOYMENT - A Ordem de Trabalho
+# ========================================
+# Este ficheiro diz ao Kubernetes:
+# "Cria 2 cópias (réplicas) da minha API e mantém-nas sempre a correr"
+#
+# Se uma réplica crashar, o Kubernetes ressuscita-a automaticamente
+# Se precisarmos de escalar, basta mudar o número de 'replicas'
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cloud-native-api
+  labels:
+    app: cloud-native-api
+    environment: dev
+
+spec:
+  # Quantas cópias da API queremos? (2 para alta disponibilidade)
+  replicas: 2
+  
+  # Como é que o Kubernetes vai identificar os nossos pods?
+  selector:
+    matchLabels:
+      app: cloud-native-api
+  
+  # Template: A "receita" de como criar cada pod
+  template:
+    metadata:
+      labels:
+        app: cloud-native-api
+    
+    spec:
+      containers:
+      - name: api
+        # IMPORTANTE: Substitui isto pela tua imagem Docker no ECR ou Docker Hub
+        # Exemplo: 123456789.dkr.ecr.eu-north-1.amazonaws.com/cloud-native-api:latest
+        # Ou: dockerhub-user/cloud-native-api:latest
+        image: joaoevaristo11/cloud-native-api:latest
+        imagePullPolicy: Always  # Sempre fazer pull da última versão
+        
+        ports:
+        - containerPort: 8000  # A API escuta na porta 8000 (FastAPI)
+          name: http
+        
+        # Health Checks: O Kubernetes vai usar o /status para saber se o pod está saudável
+        livenessProbe:
+          httpGet:
+            path: /status
+            port: 8000
+          initialDelaySeconds: 10  # Espera 10s antes de começar a verificar
+          periodSeconds: 10         # Verifica de 10 em 10 segundos
+        
+        readinessProbe:
+          httpGet:
+            path: /status
+            port: 8000
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        
+        # Recursos: Quanto CPU e RAM cada pod pode usar
+        resources:
+          requests:
+            memory: "128Mi"   # Mínimo garantido
+            cpu: "100m"       # 0.1 CPU core
+          limits:
+            memory: "256Mi"   # Máximo permitido
+            cpu: "500m"       # 0.5 CPU core
